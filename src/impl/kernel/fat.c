@@ -1,0 +1,555 @@
+#include "dev.h"
+#include "print.h"
+#include "mem.h"
+#include "string.h"
+#include "fat.h"
+ 
+int FAT_readBS(dev_t dev, fat_BS_t *bs) {
+
+    uint8_t buf[512];
+    READ_BLOCK(dev, buf, 512, 0);
+
+    memcpy((uint8_t *)bs, buf, sizeof(fat_BS_t));
+
+    /* if (!bs->bytes_per_sector) {
+        print_str("Error : ExFAT not suported\n");
+        return FAT_INVALID_SIGNATURE;
+    } */
+
+    // test fat16/12
+    
+    int try16 = buf[0x026];
+    if (try16 == 0x28 || try16 == 0x29) {
+        return FAT_12or16; // who cares ?
+    } else {
+        // either not fat, or fat32
+        int try32 = buf[0x042];
+        if (try32 == 0x28 || try32 == 0x29) {
+            return FAT_32;
+        } else {
+            return FAT_INVALID_SIGNATURE;
+        }
+    }
+
+
+}
+
+int FAT_rootdirCluster(fat_BS_t *bs, int fs) {
+    if (fs == FAT_12or16) {
+        int fat_size = bs->table_size_16;
+        if (!fat_size) print_str("Error FATSZ: fat size is 0");
+        return bs->reserved_sector_count + (bs->table_count * fat_size);
+    } else {
+        fat_extBS_32_t *e = (fat_extBS_32_t *)(&bs->extended_section);
+        unsigned int root = e->root_cluster;
+        return root;
+    }
+}
+
+int FAT_clusterFirstSec(fat_BS_t *bs, int cl) {
+    int fat_size = bs->table_size_16;
+    if (!fat_size) fat_size = ((fat_extBS_32_t *)(&bs->extended_section))->table_size_32;
+    int first_data_sector = bs->reserved_sector_count + (bs->table_count * fat_size);
+    return ((cl - 2) * bs->sectors_per_cluster) + first_data_sector;
+}
+
+void FAT_readCluster(dev_t dev, fat_BS_t *bs, int num, uint8_t *buf) {
+    // j'espère que le buffer fait la bonne taille
+    int first = FAT_clusterFirstSec(bs, num);
+    READ_BLOCK(dev, buf, bs->sectors_per_cluster * bs->bytes_per_sector, first);
+}
+
+void FAT_writeCluster(dev_t dev, fat_BS_t *bs, int num, uint8_t *buf) {
+    int first = FAT_clusterFirstSec(bs, num);
+    WRITE_BLOCK(dev, buf, (bs->sectors_per_cluster * bs->bytes_per_sector), first);
+}
+
+int FAT_getNextClus(dev_t dev, fat_BS_t *bs, int fs, int cl) {
+    // first fat sector is equal to the number of reserved sectors
+    int sector = bs->reserved_sector_count;
+    if (fs == FAT_12or16) {
+        sector +=  (2*cl)/bs->bytes_per_sector;
+    } if (fs == FAT_32) {
+        sector +=  (4*cl)/bs->bytes_per_sector;
+    }
+
+    uint8_t buf[4096];
+
+    READ_BLOCK(dev, buf, bs->bytes_per_sector, sector);
+
+    int i;
+
+    if (fs == FAT_12or16) {
+        i = cl % (bs->bytes_per_sector * 2);
+        uint16_t *b = (uint16_t *)buf;
+        return b[i];
+    } if (fs == FAT_32) {
+        sector +=  (4*cl)/bs->bytes_per_sector;
+        uint32_t *b = (uint32_t *)buf;
+        return b[i];
+    }
+    
+}
+
+void FAT_setNextClus(dev_t dev, fat_BS_t *bs, int fs, int cl, int next) {
+    // first fat sector is equal to the number of reserved sectors
+    int sector = bs->reserved_sector_count;
+    if (fs == FAT_12or16) {
+        sector +=  (2*cl)/bs->bytes_per_sector;
+    } if (fs == FAT_32) {
+        sector +=  (4*cl)/bs->bytes_per_sector;
+    }
+
+    uint8_t buf[4096];
+
+    READ_BLOCK(dev, buf, bs->bytes_per_sector, sector);
+
+    int i;
+
+    if (fs == FAT_12or16) {
+        i = cl % (bs->bytes_per_sector * 2);
+        uint16_t *b = (uint16_t *)buf;
+        b[i] = next;
+    } if (fs == FAT_32) {
+        sector +=  (4*cl)/bs->bytes_per_sector;
+        uint32_t *b = (uint32_t *)buf;
+        b[i] = next;
+    }
+    
+}
+
+// assume that FAT12 doesn't exist
+int terminator[] = {0, 0xFFF8, 0x0FFFFFF8};
+
+int FAT_readClustersWithFirst(dev_t dev, fat_BS_t *bs, int fs, int fcl, uint8_t *buf) {
+    int next = fcl;
+    int i=0;
+    while (next < terminator[fs]) {
+        i++;
+        FAT_readCluster(dev, bs, next, buf);
+        buf += bs->sectors_per_cluster * bs->bytes_per_sector;
+
+        // get next cluster
+        next = FAT_getNextClus(dev, bs, fs, next);
+
+    }
+    return i * bs->sectors_per_cluster * bs->bytes_per_sector;
+}
+
+void FAT_readRoot(dev_t dev, fat_BS_t *bs, int fs) {
+    int clus = FAT_rootdirCluster(bs, fs);
+
+    uint8_t tmp[0x10000];
+
+    FAT_readClustersWithFirst(dev, bs, fs, clus, tmp);
+
+    /* for(int i=0; i<16; i++) {
+        for(int j=0; j<64; j++) {
+            print_char(tmp[16*i + j]);
+        }
+        print_str("\n");
+    }
+
+    print_str("\n--------------\n");
+    print_uint64_dec(sizeof(fat_dir_entry_t));
+    print_str("\n");
+ */
+    // Long file names are a skill issue :3
+
+    fat_dir_entry_t *dir = (fat_dir_entry_t *)tmp;
+
+    int i = 0;
+    while (1) {
+        fat_dir_entry_t entry = dir[i];
+        if (!entry.name[0]) {
+            break;
+        }
+        if (entry.first_low) {
+            //print_str(entry.name);
+            //print_char(10);
+        }
+        i++;
+    }
+    
+}
+
+void FAT_lsClus(dev_t dev, fat_BS_t *bs, int fs, int clus) {
+    uint8_t tmp[0x10000];
+
+    FAT_readClustersWithFirst(dev, bs, fs, clus, tmp);
+    // Long file names are a skill issue :3
+
+    fat_dir_entry_t *dir = (fat_dir_entry_t *)tmp;
+
+    int i = 0;
+    while (1) {
+        fat_dir_entry_t entry = dir[i];
+        if (!entry.name[0]) {
+            break;
+        }
+        if (entry.first_low) {
+            print_str(entry.name);
+            print_char(10);
+        }
+        i++;
+    }
+    
+}
+
+void FAT_filenameConvert(char *src, char *fat_fmt) {
+
+    for(int j = 0; j<11; j++) fat_fmt[j] = 0x20;
+
+    int i = 0;
+    while (*src != '.' && i<8 && *src != 0) {
+        if (*src >= 'a' && *src <= 'z') fat_fmt[i] = *src - 0x20;
+        else fat_fmt[i] = *src;
+
+        i++;
+        src++;
+    }
+
+    if (*src == 0) {
+        for(int j = i; j<11; j++) fat_fmt[j] = 0x20;
+    }
+    if (*src == '.') src++;
+
+    i = 8;
+
+    while (i<11 && *src != 0) {
+        if (*src >= 'a' && *src <= 'z') fat_fmt[i] = *src - 0x20;
+        else fat_fmt[i] = *src;
+
+        i++;
+        src++;
+    }
+
+    while (i<11) {
+        fat_fmt[i] = 0x20;
+        i++;
+    }
+
+    return;
+}
+
+// fat is in the 8.3 format, txt is the regular file type
+int FAT_cmpnm(char *fat, char *txt) {
+
+    char fat2[11];
+    FAT_filenameConvert(txt, fat2);
+
+    return strncmp(fat, fat2, 11);
+}
+
+fat_dir_entry_t FAT_findInDir(dev_t dev, fat_BS_t *bs, int fs, int dirClus, char name[], int *found) {
+    uint8_t tmp[0x10000];
+
+    FAT_readClustersWithFirst(dev, bs, fs, dirClus, tmp);
+
+    /* for(int i=0; i<16; i++) {
+        for(int j=0; j<64; j++) {
+            print_char(tmp[16*i + j]);
+        }
+        print_str("\n");
+    }
+
+    print_str("\n--------------\n");
+    print_uint64_dec(sizeof(fat_dir_entry_t));
+    print_str("\n");
+ */
+    // Long file names are a skill issue :3
+
+    fat_dir_entry_t *dir = (fat_dir_entry_t *)tmp;
+
+    char FATname[12] = {0};
+    FAT_filenameConvert(name, FATname);
+
+
+    int i = 0;
+
+    fat_dir_entry_t entry;
+    while (1) {
+        entry = dir[i];
+        if (!entry.name[0]) {
+            break;
+        }
+        if (entry.first_low) {
+            //print_str(entry.name);
+            if (strncmp(FATname, entry.name, 11) == 0) {
+                /* print_str(" == ");
+                print_str(FATname);
+                print_str("\n"); */
+                *found = 1;
+                return entry;
+            }
+            /* print_str(" != ");
+            print_str(FATname);
+            print_str("\n");  */
+        }
+        i++;
+    }
+
+    *found = 0;
+    ///print_str("pas trouve :(\n");
+    return entry;
+}
+
+fat_dir_entry_t FAT_findPath(dev_t dev, fat_BS_t *bs, int fs, char *path, int *found) {
+    int dirClus = FAT_rootdirCluster(bs, fs);
+    
+    uint8_t tmp[0x10000];
+    FAT_readClustersWithFirst(dev, bs, fs, dirClus, tmp);
+    fat_dir_entry_t *dir = (fat_dir_entry_t *)tmp;
+
+    int f;
+    fat_dir_entry_t d;
+
+    char aaaaa[256];
+    char *str = &aaaaa[0];
+    memcpy(str, path, strlen(path) + 1);
+    char *next = strtok(str, '/');
+
+    while (str) {
+        //print_str(str);
+        d = FAT_findInDir(dev, bs, fs, dirClus, str, &f);
+        dirClus = d.first_low + (d.first_hi << 16);
+
+        if (!f) {
+            *found = 0;
+            return d;
+        }
+
+        FAT_readClustersWithFirst(dev, bs, fs, dirClus, tmp);
+        dir = (fat_dir_entry_t *)tmp;
+        
+        str = next;
+        next = strtok(str, '/');
+    }
+
+    *found = 1;
+    return d;
+}
+
+int FAT_readFile(dev_t dev, char *name, uint8_t *buf, int bufsz) {
+    fat_BS_t bs;
+    int fs = FAT_readBS(dev, &bs);
+    if (fs == FAT_INVALID_SIGNATURE) return -1;
+    int found;
+    fat_dir_entry_t entry = FAT_findPath(dev, &bs, fs, name, &found);
+    if (!found) {
+        buf=(void *)0;
+        return -1;
+    }
+
+    uint8_t tmp[0x10000];
+    FAT_readClustersWithFirst(dev, &bs, fs, entry.first_low + (entry.first_hi << 16), tmp);
+    int size = MIN(bufsz, entry.size);
+    memcpy(buf, tmp, size);
+
+    return size;
+
+}
+
+void FAT_ls(dev_t dev, char *name) {
+    print_str("---- ");
+    print_str(name);
+    print_str(" ----\n");
+
+    fat_BS_t bs;
+    int fs = FAT_readBS(dev, &bs);
+    if (fs == FAT_INVALID_SIGNATURE) return;
+    int found;
+    fat_dir_entry_t entry = FAT_findPath(dev, &bs, fs, name, &found);
+    if (!found) {
+        print_str("!!!");
+        return;
+    }
+
+    FAT_lsClus(dev, &bs, fs, entry.first_low + (entry.first_hi << 16));
+
+}
+
+int FAT_findFreeCluster(dev_t dev, fat_BS_t *bs, int fs) {
+    int fat_size = bs->table_size_16;
+    if (!fat_size) fat_size = ((fat_extBS_32_t *)(&bs->extended_section))->table_size_32;
+    if (fs == FAT_12or16) fat_size/2;
+    if (fs == FAT_32) fat_size/4;
+
+    for(int i = 0; i<fat_size; i++) {
+        if (FAT_getNextClus(dev, bs, fs, i) == 0) return i;
+    }
+
+    return -1;
+}
+
+
+// force à celui qui va essaier d'opti ça
+void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t e) {
+    int dirClus = FAT_rootdirCluster(bs, fs);
+    
+    uint8_t tmp[0x10000];
+    FAT_readClustersWithFirst(dev, bs, fs, dirClus, tmp);
+    fat_dir_entry_t *dir = (fat_dir_entry_t *)tmp;
+
+    int f;
+    fat_dir_entry_t d;
+
+    if (!name) return;
+    fat_dir_entry_t parent;
+    char aaaaa[256];
+    char *str = &aaaaa[0];
+    memcpy(str, name, strlen(name) + 1);
+    char aaaaa2[256];
+    char *last = &aaaaa2[0];
+    memcpy(last, name, strlen(name) + 1);
+
+    char *next = strtok(str, '/');
+
+
+    while (str) {
+        parent = d;
+        d = FAT_findInDir(dev, bs, fs, dirClus, str, &f);
+        dirClus = d.first_low + (d.first_hi << 16);
+
+        if (!f) {
+            return;
+        }
+
+        FAT_readClustersWithFirst(dev, bs, fs, dirClus, tmp);
+        dir = (fat_dir_entry_t *)tmp;
+        
+        memcpy(last, str, strlen(str));
+        str = next;
+        next = strtok(str, '/');
+    }
+
+    str = last;
+
+    int nextCl = parent.first_low + (parent.first_hi << 16);
+    int found = 0;
+    uint8_t buf[0x4000];
+    while (nextCl < terminator[fs]) {
+        FAT_readCluster(dev, bs, nextCl, buf);
+        
+        dir = (fat_dir_entry_t *)buf;
+
+        int i=0;
+        fat_dir_entry_t entry;
+        while (1) {
+            entry = dir[i];
+            if (!entry.name[0]) {
+                break;
+            }
+            if (entry.first_low) {
+                // print_str(entry.name);
+                if (FAT_cmpnm(entry.name, str) == 0) {
+                    /* print_str(" == ");
+                    print_str(str);
+                    print_str("\n"); */
+                    memcpy((uint8_t *)&dir[i], (uint8_t *)&e, sizeof(fat_dir_entry_t));
+                    found = 1;
+                    break;
+                }
+                /* print_str(" != ");
+                print_str(str);
+                print_str("\n");  */
+
+            }
+            i++;
+        }
+
+        if (found) break;
+
+        // get next cluster
+        nextCl = FAT_getNextClus(dev, bs, fs, nextCl);
+
+    }
+
+}
+
+void FAT_writeFile(dev_t dev, char *name, uint8_t *buf, int bufsz) {
+
+    fat_BS_t bs;
+    int fs = FAT_readBS(dev, &bs);
+    if (fs == FAT_INVALID_SIGNATURE) return;
+    int found;
+
+    fat_dir_entry_t entry = FAT_findPath(dev, &bs, fs, name, &found);
+
+
+    if (!found) {
+        // create file
+        return;
+    }
+
+    int clusSz = bs.bytes_per_sector * bs.sectors_per_cluster;
+    int clus = entry.first_low + (entry.first_hi << 16);
+
+    entry.size = bufsz;
+    //entry.nothing = 'A';
+
+    
+    /* rint_str("\n -- ");
+    print_str(name);
+    print_char(10);p */
+    FAT_writeEntry(dev, &bs, fs, name, entry);
+    /* print_char(10);
+    print_str(name);
+    print_char(10); */
+    
+    //print_uint64_dec(clus);
+    FAT_writeCluster(dev, &bs, clus, buf);
+
+    /* for(int i=0; i<(bufsz/clusSz + 1); i++) {
+        //print_str(buf + (i*clusSz));
+        print_uint64_dec(clus);
+        FAT_writeCluster(dev, &bs, clus, buf + (i*clusSz));
+        clus = FAT_getNextClus(dev, &bs, fs, clus);
+        if (clus >= terminator[fs]) {
+            int alloc = FAT_findFreeCluster(dev, &bs, fs);
+            FAT_setNextClus(dev, &bs, fs, clus, alloc);
+            clus = alloc;
+        }
+    }  */
+
+}
+
+void FAT_createFile(dev_t dev, char *name, uint8_t flags) {
+
+    fat_BS_t bs;
+    int fs = FAT_readBS(dev, &bs);
+
+    char aaaaa[256];
+    char *str = &aaaaa[0];
+    memcpy(str, name, strlen(name));
+
+    char *filename = pathSeparate(str);
+    uint8_t tmp[0x10000];
+
+    int pos = FAT_readFile(dev, str, tmp, 0x100000);
+    if (pos == -1) return;
+
+    // allocate cluster (temporary)
+    int clus = FAT_findFreeCluster(dev, &bs, fs);
+    FAT_setNextClus(dev, &bs, fs, clus, terminator[fs]);
+
+    // too lazy for the rest of the entry
+    fat_dir_entry_t e;
+
+    e.type = flags;
+    e.first_low = clus & 0xFFFF;
+    e.first_hi = (clus & 0xFFFF0000) >> 16;
+    char filenameFAT[12];
+    FAT_filenameConvert(filename, filenameFAT);
+
+    if (pos != 0) pos--; // skip the 0 terminator
+
+    memcpy((uint8_t *)e.name, (uint8_t *)filenameFAT, 11);
+    memcpy((uint8_t *)&tmp[pos], (uint8_t *)&e, sizeof(fat_dir_entry_t));
+    tmp[pos+1] = 0;
+
+    
+    FAT_writeFile(dev, str, tmp, pos + sizeof(fat_dir_entry_t) + 1);
+
+}
+ 

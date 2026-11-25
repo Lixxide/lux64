@@ -1,0 +1,84 @@
+#include "print.h"
+#include "keyboard.h"
+#include "x86_64/rtc.h"
+#include "dev.h"
+#include "mem.h"
+#include "string.h"
+#include "disk.h"
+#include "vfs.h"
+#include "fat.h"
+#include "apploader.h"
+
+void handle_input(struct KeyboardEvent event) {
+    if (event.type == KEYBOARD_EVENT_TYPE_MAKE) {
+        print_set_color(PRINT_COLOR_BLUE, PRINT_COLOR_WHITE);
+        print_char(to_ascii(event.code));
+    } else if (event.type == KEYBOARD_EVENT_TYPE_BREAK) {
+    }
+}
+
+char cmdbuf[300] = {0};
+char *cmdptr = cmdbuf;
+
+
+void test() {
+    //asm volatile("int $1");
+    print_str("on peut lancer des applis :3\n");
+    asm volatile("int $1");
+}
+
+void kernel_loop() {
+    char c;
+    print_set_color(PRINT_COLOR_LIGHT_CYAN, PRINT_COLOR_BLACK);
+    print_str("$ ");
+    print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
+    while (1) {
+        read_keyboard(&c, 0, 0);
+        if (c) {
+            print_char(c);
+            if (c == 10) {
+                print_set_color(PRINT_COLOR_LIGHT_CYAN, PRINT_COLOR_BLACK);
+                if (!strncmp(cmdbuf, "EXEC ", 5)) {
+                    loadApp(cmdbuf + 5);
+                } else if (!strncmp(cmdbuf, "CAT", 3)) {
+                    print_str("/\\__/\\\n");
+                    print_str("  -  -\n");
+                    print_str("   W\n");
+                } else {
+                    print_str(cmdbuf);
+                    print_str(" not a valid command\n");
+                }
+                for (int i = 0; i < 300; i++) cmdbuf[i] = 0;
+                cmdptr = cmdbuf;
+                print_str("$ ");
+                print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
+            } else {
+                *cmdptr = c;
+                cmdptr++;
+            }
+        }
+    }
+}
+
+extern void print_reg();
+
+void kernel_main() {
+    print_clear();
+    print_set_color(PRINT_COLOR_YELLOW, PRINT_COLOR_BLACK);
+    print_str("Welcome to LUx64 OS (Lixxide's Useless x64 OS)\n");
+    
+    keyboard_init();
+    keyboard_set_handler(handle_input);
+
+    detect_devices();
+    list_dev(); 
+    mnt_init();
+
+    /* memcpy(progBuffer, (uint8_t *)test, 40000);
+    launchApp(); */
+
+    print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
+
+    kernel_loop();
+}
+
