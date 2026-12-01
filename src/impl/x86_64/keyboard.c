@@ -42,6 +42,17 @@ char to_ascii(uint16_t code) {
         case KEY_CODE_Z: return 'Z';
         case KEY_CODE_SPACE: return ' ';
         case KEY_CODE_ENTER: return '\n';
+        case KEY_CODE_1: return '1';
+        case KEY_CODE_2: return '2';
+        case KEY_CODE_3: return '3';
+        case KEY_CODE_4: return '4';
+        case KEY_CODE_5: return '5';
+        case KEY_CODE_6: return '6';
+        case KEY_CODE_7: return '7';
+        case KEY_CODE_8: return '8';
+        case KEY_CODE_9: return '9';
+        case KEY_CODE_0 : return '0';
+        case KEY_CODE_SLASH: return '/';
     }    
     
     return '?';

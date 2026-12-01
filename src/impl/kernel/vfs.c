@@ -86,6 +86,8 @@ int read(char *path, uint8_t *buf, int bufsz) {
                 print_str("nope :3\n");
                 return -1;
             } else if (mountPoints[id].fs == FS_FAT) {
+                print_str(localpath);
+                print_str(mountPoints[id].dev.name);
                 return FAT_readFile(mountPoints[id].dev, localpath, buf, bufsz); 
             }
         }

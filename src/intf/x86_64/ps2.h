@@ -30,3 +30,14 @@ uint8_t ps2_read_scan_code();
 #define KEY_CODE_Z 0x2C
 #define KEY_CODE_SPACE 0x39
 #define KEY_CODE_ENTER 0x1C
+#define KEY_CODE_1  0x2
+#define KEY_CODE_2  0x3
+#define KEY_CODE_3  0x4
+#define KEY_CODE_4  0x5
+#define KEY_CODE_5  0x6
+#define KEY_CODE_6  0x7
+#define KEY_CODE_7  0x8
+#define KEY_CODE_8  0x9
+#define KEY_CODE_9  0xA
+#define KEY_CODE_0  0xB
+#define KEY_CODE_SLASH 0x35
