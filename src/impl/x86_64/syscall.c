@@ -97,7 +97,6 @@ void handle_syscall(long long a0, long long a1, long long a2, long long a3, long
             res = -1;
     }
 
-    
     asm volatile("mov %0, %%rax" :: "r"(res) :"rax");
     /* __asm__("" : "=a"(rax));
     print_str("RAX = ");

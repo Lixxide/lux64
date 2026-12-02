@@ -59,13 +59,15 @@ void restoreRegs(uint64_t regs[14]) {
     return;
 }
 
+void printOK() {
+    print_str("ok");
+}
+
 int launchApp() {
     retcode = 0;
-    uint64_t regs[14];
-    saveRegs(regs);
-    asm volatile("call progBuffer"); 
-    print_str("l'appli a pas crash");
-    restoreRegs(regs);
+    void (*prog)(void);
+    prog = (void (*)(void))progBuffer;
+    prog();
     return retcode;
 }
 

@@ -2,7 +2,7 @@
 
 An OS based on the "write your own 64bit OS" series on Youtube
 
-The project's end goal being a "daily driver" on a single potato computer
+The project's end goal being used on a single potato pc
 
 # Current version 1.0.0 "twoweeks"
 
@@ -16,7 +16,7 @@ This version was made in two weeks, and is the very first of the OS
 
 - IDE driver
 
-- FAT32 driver
+- FAT32 driver (read)
 
 - Basic VFS
 
@@ -34,7 +34,8 @@ This version was made in two weeks, and is the very first of the OS
 
 - Writing to a file only works if the content is less than one cluster
 
-- Forgot to put the stream r/w calls in the IDT
+- The program crashes when returning to the OS
+
 
 # Writing an app, and architecture :
 

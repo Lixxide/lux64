@@ -37,9 +37,43 @@ const char *exception_names[] = {
     [31] = "Reserved"
 };
 
+#define DEBUG_MAGNETUDE 5
+
 void debugger(int n) {
     print_set_color(PRINT_COLOR_BLACK, PRINT_COLOR_LIGHT_RED);
     print_str(exception_names[n]);
+    print_char(10);
+
+    uint64_t *rbp;
+    // Read base pointer
+    __asm__ volatile("mov %%rbp, %0" : "=r"(rbp));
+
+    uint64_t *frame = rbp;
+	for (size_t i = 0; i < DEBUG_MAGNETUDE; i++) {
+		if (!frame || frame[0] == 0) break;
+
+		uint64_t ret_addr = frame[1];
+		print_uint64_hex(ret_addr);
+		print_str("\n");
+
+		frame = (uint64_t *)frame[0]; // walk up the chain
+	}
+
+    uint64_t crashaddr = 0;
+
+    for (size_t i = 0; i < DEBUG_MAGNETUDE; i++) {
+		if (!frame || frame[0] == 0) break;
+
+        if (i==2) {
+            crashaddr = frame[1];
+        }
+
+		uint64_t ret_addr = frame[1];
+		print_uint64_hex(ret_addr);
+		print_str("\n");
+
+		frame = (uint64_t *)frame[0]; // walk up the chain
+	}
 
     for (;;) {;;} // halt the OS
 }
