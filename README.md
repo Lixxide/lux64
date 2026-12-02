@@ -4,9 +4,7 @@ An OS based on the "write your own 64bit OS" series on Youtube
 
 The project's end goal being used on a single potato pc
 
-# Current version 1.0.0 "twoweeks"
-
-This version was made in two weeks, and is the very first of the OS
+# Current version 1.0.0
 
 **Features :**
 
