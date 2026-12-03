@@ -3,11 +3,10 @@
 #include "print.h"
 
 int launchApp() {
-    retcode = 0;
     void (*prog)(void);
     prog = (void (*)(void))progBuffer;
     prog();
-    return retcode;
+    return 0;
 }
 
 // lance une appli au format binaire (pas PE ou ELF)
