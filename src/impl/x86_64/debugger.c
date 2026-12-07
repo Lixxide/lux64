@@ -59,22 +59,39 @@ void debugger(int n) {
 		frame = (uint64_t *)frame[0]; // walk up the chain
 	}
 
-    uint64_t crashaddr = 0;
+    for (;;) {;;} // halt the OS
+}
 
-    for (size_t i = 0; i < DEBUG_MAGNETUDE; i++) {
+void display_stack() {
+    uint64_t *rbp;
+    // Read base pointer
+    __asm__ volatile("mov %%rbp, %0" : "=r"(rbp));
+
+    int col = print_get_col(), row = print_get_row(), r2;
+    print_move_char(50, 0);
+
+    print_str("live stack reaction :\n");
+
+    uint64_t *frame = rbp;
+	for (size_t i = 0; i < DEBUG_MAGNETUDE; i++) {
 		if (!frame || frame[0] == 0) break;
 
-        if (i==2) {
-            crashaddr = frame[1];
-        }
-
 		uint64_t ret_addr = frame[1];
+        r2 = print_get_row();
+        print_move_char(50, r2);
 		print_uint64_hex(ret_addr);
 		print_str("\n");
 
 		frame = (uint64_t *)frame[0]; // walk up the chain
 	}
 
-    for (;;) {;;} // halt the OS
+    print_move_char(col, row);
 }
 
+void print_stackaddr() {
+    uint64_t *rbp;
+    __asm__ volatile("mov %%rbp, %0" : "=r"(rbp));
+    print_str("stack : ");
+    print_uint64_hex((uint64_t)rbp);
+    print_char(10);
+}

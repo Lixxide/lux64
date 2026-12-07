@@ -20,6 +20,8 @@ void mnt_init();
 void write(char *path, uint8_t *buf, int bufsz);
 int read(char *path, uint8_t *buf, int bufsz);
 
+
+
 #define MAIN_DISK devlist[2]
 
 #define FILE_PERM_R 1

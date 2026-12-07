@@ -40,7 +40,7 @@ typedef struct {
 #define WRITE_CHAR(dev, pchar) if (dev.permissions & DEV_PERM_W) dev.write_func(pchar, (void *)&dev, 1)
 
 #define MAX_DEVICES 256
-#define MAX_STREAMS 256
+#define MAX_STREAMS 3
 
 extern dev_t devlist[MAX_DEVICES];
 extern dev_t streams[MAX_STREAMS];

@@ -80,7 +80,11 @@ void handle_syscall(long long a0, long long a1, long long a2, long long a3, long
             break;
         case 2:
             for (int i=0; i<50; i++) {
-                if (!files[i].permissions) res = i;
+                if (!files[i].permissions) {
+                    res = i;
+                    files[i] = open((char *)a0, (char *)a1);
+                    break;
+                }
             }
             break;
         case 3:

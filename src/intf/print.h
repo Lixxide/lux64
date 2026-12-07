@@ -30,4 +30,8 @@ void print_uint64_dec(uint64_t value);
 void print_uint64_hex(uint64_t value);
 void print_uint64_bin(uint64_t value);
 
+void print_move_char(int c, int r);
+int print_get_col();
+int print_get_row();
+
 void print_char_wrapper(unsigned char *character, void *d, int size);

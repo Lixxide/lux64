@@ -61,11 +61,17 @@ void kernel_loop() {
 }
 
 extern void print_reg();
+extern void print_stackaddr();
 
 void kernel_main() {
     print_clear();
     print_set_color(PRINT_COLOR_YELLOW, PRINT_COLOR_BLACK);
     print_str("Welcome to LUx64 OS (Lixxide's Useless x64 OS) (build X00)\n");
+
+    print_stackaddr();
+    print_str("loadApp addr : ");
+    print_uint64_hex((uint64_t)loadApp);
+    print_char(10);
     
     keyboard_init();
     keyboard_set_handler(handle_input);

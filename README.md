@@ -54,3 +54,13 @@ The OS makes no use of paging (yet), and has a static 64Kb buffer to store the p
 int 0x80, with args passed by registers
 
 
+# TODO :
+
+- fix syscall handler
+
+- make streams work 
+
+- fix the syscalls themselves
+
+- fix FAT
+

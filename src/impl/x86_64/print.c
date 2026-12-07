@@ -48,6 +48,20 @@ void print_newline() {
     clear_row(NUM_ROWS - 1);
 }
 
+void print_move_char(int c, int r) {
+    col = c;
+    row = r;
+}
+
+int print_get_col() {
+    return col;
+}
+
+int print_get_row() {
+    return row;
+}
+
+
 void print_char(char character) {
     if (character == '\n') {
         print_newline();
