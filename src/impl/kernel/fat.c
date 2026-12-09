@@ -385,7 +385,10 @@ int FAT_findFreeCluster(dev_t dev, fat_BS_t *bs, int fs) {
 
 // force à celui qui va essaier d'opti ça
 void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t e) {
-    int dirClus = FAT_rootdirCluster(bs, fs);
+
+    print_str("I - initialise les variables\n");
+
+    /* int dirClus = FAT_rootdirCluster(bs, fs);
     
     uint8_t tmp[0x10000];
     FAT_readClustersWithFirst(dev, bs, fs, dirClus, tmp);
@@ -403,10 +406,10 @@ void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t
     char *last = &last_alloc[0];
     memcpy(last, name, strlen(name) + 1);
 
-    char *next = strtok(str, '/');
+    char *next = strtok(str, '/'); */
 
-
-    while (str) {
+    print_str("II - trouve l'entrée parente de celle qu'on veut écrire\n");
+    /* while (str) {
         parent = d;
         d = FAT_findInDir(dev, bs, fs, dirClus, str, &f);
         dirClus = d.first_low + (d.first_hi << 16);
@@ -421,11 +424,14 @@ void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t
         memcpy(last, str, strlen(str));
         str = next;
         next = strtok(str, '/');
-    }
+    } */
 
-    str = last;
 
-    int nextCl = parent.first_low + (parent.first_hi << 16);
+    // str = last; nom du fichier 
+
+    print_str("III - cherche l'entree, la modifie si elle existe ou la cree\n");
+
+    /* int nextCl = parent.first_low + (parent.first_hi << 16);
     int found = 0;
     uint8_t buf[0x4000];
     while (nextCl < terminator[fs]) {
@@ -446,7 +452,7 @@ void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t
                     /* print_str(" == ");
                     print_str(str);
                     print_str("\n"); */
-                    memcpy((uint8_t *)&dir[i], (uint8_t *)&e, sizeof(fat_dir_entry_t));
+                    /*memcpy((uint8_t *)&dir[i], (uint8_t *)&e, sizeof(fat_dir_entry_t));
                     found = 1;
                     break;
                 }
@@ -454,7 +460,7 @@ void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t
                 print_str(str);
                 print_str("\n");  */
 
-            }
+            /*}
             i++;
         }
 
@@ -463,7 +469,9 @@ void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t
         // get next cluster
         nextCl = FAT_getNextClus(dev, bs, fs, nextCl);
 
-    }
+    } */
+
+    print_str("IV - reecrit le truc sur le disque\n");
 
 }
 

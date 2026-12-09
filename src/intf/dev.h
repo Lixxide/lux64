@@ -26,7 +26,7 @@ typedef struct {
     uint8_t permissions; // rw
     uint8_t id;
     uint8_t category;
-    int position; // if storage : sector we are at
+    int position; // if disk : sector we are at
     void (*write_func)(uint8_t *, void *, int); // buf, id, size
     void (*read_func)(uint8_t *, void *, int); // buf, id, size
     char name[12];
