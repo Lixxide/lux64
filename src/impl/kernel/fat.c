@@ -396,11 +396,11 @@ void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t
 
     if (!name) return;
     fat_dir_entry_t parent;
-    char aaaaa[256];
-    char *str = &aaaaa[0];
+    char str_alloc[256];
+    char *str = &str_alloc[0];
     memcpy(str, name, strlen(name) + 1);
-    char aaaaa2[256];
-    char *last = &aaaaa2[0];
+    char last_alloc[256];
+    char *last = &last_alloc[0];
     memcpy(last, name, strlen(name) + 1);
 
     char *next = strtok(str, '/');

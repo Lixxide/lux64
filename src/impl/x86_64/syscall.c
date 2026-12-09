@@ -64,9 +64,6 @@ void handle_syscall(long long a0, long long a1, long long a2, long long a3, long
 
     uint64_t rax, res;
     __asm__("" : "=a"(rax));
-    print_str("RAX = ");
-    print_uint64_dec(rax);
-    print_char(10);
     
     switch (rax) {
         case 0:

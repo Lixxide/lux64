@@ -62,6 +62,7 @@ void kernel_loop() {
 
 extern void print_reg();
 extern void print_stackaddr();
+extern void handle_syscall(long long a0, long long a1, long long a2, long long a3, long long a4);
 
 void kernel_main() {
     print_clear();
@@ -69,8 +70,11 @@ void kernel_main() {
     print_str("Welcome to LUx64 OS (Lixxide's Useless x64 OS) (build X00)\n");
 
     print_stackaddr();
-    print_str("loadApp addr : ");
-    print_uint64_hex((uint64_t)loadApp);
+    print_str("handle_syscall addr : ");
+    print_uint64_hex((uint64_t)handle_syscall);
+    print_char(10);
+    print_str("progbuf addr : ");
+    print_uint64_hex((uint64_t)progBuffer);
     print_char(10);
     
     keyboard_init();

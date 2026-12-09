@@ -37,7 +37,7 @@ const char *exception_names[] = {
     [31] = "Reserved"
 };
 
-#define DEBUG_MAGNETUDE 5
+#define DEBUG_MAGNETUDE 8
 
 void debugger(int n) {
     print_set_color(PRINT_COLOR_BLACK, PRINT_COLOR_LIGHT_RED);
@@ -49,14 +49,29 @@ void debugger(int n) {
     __asm__ volatile("mov %%rbp, %0" : "=r"(rbp));
 
     uint64_t *frame = rbp;
+    uint64_t *last;
 	for (size_t i = 0; i < DEBUG_MAGNETUDE; i++) {
 		if (!frame || frame[0] == 0) break;
 
 		uint64_t ret_addr = frame[1];
 		print_uint64_hex(ret_addr);
-		print_str("\n");
+        print_str(" (");
+        print_uint64_hex((uint64_t)&frame[1]);
+		print_str(")\n");
+
+        if (i==2) last = (uint64_t *)frame[1];
 
 		frame = (uint64_t *)frame[0]; // walk up the chain
+	}
+
+    for (int i = -64; i < 64; i++) {
+        if (i%16 == 0) {
+            print_char(10);
+            print_uint64_hex((uint64_t)((uint8_t *)last + i));
+            print_str(" : ");
+        }
+		print_uint64_hex(((uint8_t *)last)[i]);
+        print_char(' ');
 	}
 
     for (;;) {;;} // halt the OS
@@ -73,6 +88,8 @@ void display_stack() {
     print_str("live stack reaction :\n");
 
     uint64_t *frame = rbp;
+
+    
 	for (size_t i = 0; i < DEBUG_MAGNETUDE; i++) {
 		if (!frame || frame[0] == 0) break;
 
