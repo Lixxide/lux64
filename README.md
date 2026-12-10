@@ -56,11 +56,12 @@ int 0x80, with args passed by registers
 
 # TODO :
 
-- fix syscall handler
+- fix apps -> Lixxide
 
-- make streams work 
+- make streams work -> Lixxide
 
-- fix the syscalls themselves
+- fix the syscalls themselves -> ?
 
-- fix FAT
+- fix FAT write -> Enatsu
 
+- format FAT -> ?

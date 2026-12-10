@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include "print.h"
 #include "keyboard.h"
 #include "x86_64/rtc.h"
@@ -20,26 +21,40 @@ void handle_input(struct KeyboardEvent event) {
 char cmdbuf[300] = {0};
 char *cmdptr = cmdbuf;
 
-
 void test() {
     //asm volatile("int $1");
     print_str("on peut lancer des applis :3\n");
     asm volatile("int $1");
 }
 
+char spinner[] = {'/','-','\\','|'};
+
+extern char charbuf[];
+extern char *charbufptr;
+extern bool are_interrupts_enabled();
+
 void kernel_loop() {
     char c;
+    int tick = 0;
     print_set_color(PRINT_COLOR_LIGHT_CYAN, PRINT_COLOR_BLACK);
     print_str("$ ");
     print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
     while (1) {
         read_keyboard(&c, 0, 0);
+        *(char *)0xb8000 = spinner[tick%4];
+        tick++;
         if (c) {
             print_char(c);
             if (c == 10) {
                 print_set_color(PRINT_COLOR_LIGHT_CYAN, PRINT_COLOR_BLACK);
                 if (!strncmp(cmdbuf, "EXEC ", 5)) {
                     loadApp(cmdbuf + 5);
+                    //for (int i=0; i<64; i++) print_uint64_hex(charbuf[i]);
+                    //print_uint64_hex((uint64_t)charbuf);
+                    //print_uint64_dec((uint64_t)charbufptr - (uint64_t)charbuf);
+                    if (!are_interrupts_enabled()) {
+                        asm volatile("sti");
+                    }
                 } else if (!strncmp(cmdbuf, "CAT", 3)) {
                     print_str("/\\__/\\\n");
                     print_str("  -  -\n");
@@ -67,15 +82,7 @@ extern void handle_syscall(long long a0, long long a1, long long a2, long long a
 void kernel_main() {
     print_clear();
     print_set_color(PRINT_COLOR_YELLOW, PRINT_COLOR_BLACK);
-    print_str("Welcome to LUx64 OS (Lixxide's Useless x64 OS) (build X00)\n");
-
-    print_stackaddr();
-    print_str("handle_syscall addr : ");
-    print_uint64_hex((uint64_t)handle_syscall);
-    print_char(10);
-    print_str("progbuf addr : ");
-    print_uint64_hex((uint64_t)progBuffer);
-    print_char(10);
+    print_str("Welcome to LUx64 OS (Lixxide's Useless x64 OS) (build X01)\n");
     
     keyboard_init();
     keyboard_set_handler(handle_input);

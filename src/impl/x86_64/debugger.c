@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <stdbool.h>
 #include "print.h"
 
 const char *exception_names[] = {
@@ -111,4 +112,12 @@ void print_stackaddr() {
     print_str("stack : ");
     print_uint64_hex((uint64_t)rbp);
     print_char(10);
+}
+
+bool are_interrupts_enabled(){
+    unsigned long flags;
+    asm volatile ( "pushf\n\t"
+                   "pop %0"
+                   : "=g"(flags) );
+    return flags & (1 << 9);
 }

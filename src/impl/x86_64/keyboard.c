@@ -73,10 +73,6 @@ void keyboard_handler() {
 		return;
 	}
 	
-	if (keyboard_handler_user == NULL) {
-		return;
-	}
-	
 	uint16_t fat_code = scan_code & 0x7F;
 	
 	if (is_extended) {
@@ -92,6 +88,7 @@ void keyboard_handler() {
         if (fat_code != lastscancode) {
             event.code = fat_code;
             *charbufptr = to_ascii(fat_code);
+            *(char *)0xb8002 = *charbufptr;
             charbufptr++;
             if (charbufptr > &charbuf + CHARBUF_SIZE - 1) charbufptr = (void *)&charbuf; // si c pas lu c qu'on s'en fout
             lastscancode = fat_code;
@@ -101,8 +98,6 @@ void keyboard_handler() {
         lastscancode = 0;
 	}
 
-	
-	//keyboard_handler_user(event);
 }
 
 void keyboard_init() {
