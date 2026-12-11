@@ -394,12 +394,43 @@ int FAT_findFreeCluster(dev_t dev, fat_BS_t *bs, int fs) {
     return -1;
 }
 
+void FAT_writeClustersWithFirst(dev_t dev, fat_BS_t *bs, int fs, int fcl, uint8_t *buf, int len) {
+    /*
+
+    si fcl est 0 trouver un cluster libre
+
+    pour i allant de 0 à (n/taile de cluster) :
+        écrire le cluster
+        avancer le buffer de (taile de cluster)
+
+        récuperer le prochain cluster avec FAT_getNextClus
+        si le prochain cluster existe (c'est à dire : ni inferieur à 2 ni supperieur ou égal a (terminateur ET BINAIRE 0xFFFFFFF0)) :
+            mettre l'index de cluster à ce dernier
+        sinon
+            trouver un cluster libre (FAT_findFreeCluster)
+            FAT_setNextClus pour l'ajouter dans la FAT
+            mettre l'index de cluster à ce dernier
+    
+    // dernier cluster
+
+    copier la dernière partie dans un buffer (pour par lire dans de la mémoire non allouée et tout pt)
+    écrire le cluster depuis le buffer
+    FAT_setNextClus pour mettre le terminateur sur le cluster dans la FAT 
+
+    */
+}
 
 // force à celui qui va essaier de coder ça
 void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t e) {
     print_str("I - trouve l'entrée parente de celle qu'on veut écrire\n");
+    // char *pathSeparate(char *src) -> src est modifiée (retiré le nom du fichier : on a le nom du parent)
+    // et renvoie le nom du fichier
     print_str("II - cherche l'entree, la modifie si elle existe ou la cree\n");
+    // lire
+    // chercher chaque entrée
+    // si elle existe pas la creer
     print_str("III - reecrit le truc sur le disque\n");
+    // FAT_writeClustersWithFirst
 }
 
 void FAT_writeFile(dev_t dev, char *name, uint8_t *buf, int bufsz) {
@@ -435,7 +466,8 @@ void FAT_writeFile(dev_t dev, char *name, uint8_t *buf, int bufsz) {
     // écris un seul cluster
     FAT_writeCluster(dev, &bs, clus, buf);
 
-    // le mode pour écrire plus de clusters est pt
+    // le code pour écrire plus de clusters est pt
+    // faire une fonction write with cluster et la mettre ici
     /* for(int i=0; i<(bufsz/clusSz + 1); i++) {
         //print_str(buf + (i*clusSz));
         print_uint64_dec(clus);

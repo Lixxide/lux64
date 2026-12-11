@@ -27,8 +27,6 @@ void test() {
     asm volatile("int $1");
 }
 
-char spinner[] = {'/','-','\\','|'};
-
 extern char charbuf[];
 extern char *charbufptr;
 extern bool are_interrupts_enabled();
@@ -41,8 +39,6 @@ void kernel_loop() {
     print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
     while (1) {
         read_keyboard(&c, 0, 0);
-        *(char *)0xb8000 = spinner[tick%4];
-        tick++;
         if (c) {
             print_char(c);
             if (c == 10) {

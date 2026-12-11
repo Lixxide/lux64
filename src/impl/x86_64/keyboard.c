@@ -88,7 +88,6 @@ void keyboard_handler() {
         if (fat_code != lastscancode) {
             event.code = fat_code;
             *charbufptr = to_ascii(fat_code);
-            *(char *)0xb8002 = *charbufptr;
             charbufptr++;
             if (charbufptr > &charbuf + CHARBUF_SIZE - 1) charbufptr = (void *)&charbuf; // si c pas lu c qu'on s'en fout
             lastscancode = fat_code;
