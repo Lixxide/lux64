@@ -43,7 +43,7 @@ void detect_devices() {
     for (int i = 0; i < 12; i++) {
         devlist[1].name[i] = str[i];
     }
-    devlist[1].read_func = print_char_wrapper;
+    devlist[1].write_func = print_char_wrapper;
 
     memcpy((uint8_t *)&streams[0], (uint8_t *)&devlist[0], sizeof(dev_t)); // stdin
     memcpy((uint8_t *)&streams[1], (uint8_t *)&devlist[1], sizeof(dev_t)); // stdout

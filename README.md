@@ -4,7 +4,7 @@ An OS based on the "write your own 64bit OS" series on Youtube
 
 The project's end goal being used on a single potato pc
 
-# Current version 1.0.0
+# Current version 1.0.2
 
 **Features :**
 
@@ -22,17 +22,15 @@ The project's end goal being used on a single potato pc
 
 - Small CLI (only `cat` and `exec [program]` commands)
 
+- streams
+
 **Issues :**
 
 - keyboard skips presses
 
 - the FAT driver can't modify nor write an entry
 
-- Writing to a file only works if the data is the same size than the file entry's size
-
-- Writing to a file only works if the content is less than one cluster
-
-- The program crashes when returning to the OS
+- Writing to a file doesn't work
 
 
 # Writing an app, and architecture :
@@ -56,11 +54,9 @@ int 0x80, with args passed by registers
 
 # TODO :
 
-- fix apps -> Lixxide
+- fix apps -> Lixxide OK
 
-- make streams work -> Lixxide
-
-- fix the syscalls themselves -> ?
+- make streams work -> Lixxide OK
 
 - fix FAT write -> Enatsu
 

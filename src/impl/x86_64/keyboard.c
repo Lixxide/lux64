@@ -53,9 +53,10 @@ char to_ascii(uint16_t code) {
         case KEY_CODE_9: return '9';
         case KEY_CODE_0 : return '0';
         case KEY_CODE_SLASH: return '/';
+        case 0x33: return '.';
     }    
     
-    return '?';
+    return /*(uint8_t)code*/ '?';
 }
 
 uint8_t lastscancode;

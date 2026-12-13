@@ -60,6 +60,12 @@ void print_reg() {
 
 FILE_t files[50];
 
+void init_callFiles() {
+    files[0] = open("/dev/key_ps2_0", "r");
+    files[1] = open("/dev/vga_text_0", "w");
+    files[2] = open("/dev/vga_text_0", "w");
+}
+
 void handle_syscall(long long a0, long long a1, long long a2, long long a3, long long a4) {
 
     uint64_t rax, res;
@@ -72,8 +78,9 @@ void handle_syscall(long long a0, long long a1, long long a2, long long a3, long
             break;
         case 1:
             // write (since write is not functionnal, nothing)
-            print_str("ERROR : write is not functionnal\n");
-            res = -1;
+            //print_str("WARNING : write is not functionnal\n");
+            res = 1;
+            write(files[a0].path, (uint8_t *)a1, a2);
             break;
         case 2:
             for (int i=0; i<50; i++) {

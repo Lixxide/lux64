@@ -30,6 +30,7 @@ void test() {
 extern char charbuf[];
 extern char *charbufptr;
 extern bool are_interrupts_enabled();
+extern void init_callFiles();
 
 void kernel_loop() {
     char c;
@@ -78,7 +79,7 @@ extern void handle_syscall(long long a0, long long a1, long long a2, long long a
 void kernel_main() {
     print_clear();
     print_set_color(PRINT_COLOR_YELLOW, PRINT_COLOR_BLACK);
-    print_str("Welcome to LUx64 OS (Lixxide's Useless x64 OS) (build X01)\n");
+    print_str("Welcome to LUx64 OS (Lixxide's Useless x64 OS) (build X02)\n");
     
     keyboard_init();
     keyboard_set_handler(handle_input);
@@ -86,6 +87,12 @@ void kernel_main() {
     detect_devices();
     list_dev(); 
     mnt_init();
+    init_callFiles();
+
+    print_str("progBuffer : 0x");
+    print_uint64_hex((uint64_t)progBuffer);
+    print_char(10);
+
 
     /* memcpy(progBuffer, (uint8_t *)test, 40000);
     launchApp(); */

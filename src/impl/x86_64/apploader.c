@@ -21,6 +21,17 @@ int loadApp(char *filename) {
         print_str("Error reading file.\n");
         return -1;
     }
+
+    /* for (int i = 0; i < count; i++) {
+        if (i%16 == 0) {
+            print_char(10);
+            print_uint64_hex((uint64_t)((uint8_t *)progBuffer + i));
+            print_str(" : ");
+        }
+		print_uint64_hex(((uint8_t *)progBuffer)[i]);
+        print_char(' ');
+	} */
+
     int code = launchApp();
     return code;
 }

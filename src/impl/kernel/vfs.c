@@ -21,10 +21,11 @@ void mount(dev_t dev, char *point, filesystem_t fs) {
 }
 
 void mnt_init() {
-    for (int i = 0; i<MIN(256, MAX_DEVICES); i++) {
+    for (int i = 0; i<MAX_DEVICES; i++) {
         if (devlist[i].name[0]) {
             memcpy((uint8_t *)mountPoints[i].point, "/dev/", 5);
             memcpy((uint8_t *)mountPoints[i].point + 5 , (uint8_t *)devlist[i].name, 12);
+            mountPoints[i].dev = devlist[i];
             //print_str(mountPoints[i].point);
             mountPoints[i].fs = FS_RAW;
         } else {
@@ -34,10 +35,11 @@ void mnt_init() {
 }
 
 char *findPoint(char *path, int *result) {
-    for (int i = 0; i<MIN(256, MAX_DEVICES); i++) {
+    for (int i = 0; i<MAX_DEVICES; i++) {
         if (mountPoints[i].fs != FS_NONE) {
             int sz = strlen(mountPoints[i].point);
             if (strncmp(mountPoints[i].point, path, sz) == 0) {
+                //print_str(mountPoints[i].point);
                 *result = i;
                 return path + sz;
             }
@@ -53,6 +55,7 @@ void write(char *path, uint8_t *buf, int bufsz) {
     // find point
     int id;
     char *localpath = findPoint(path, &id) + 1; // skip '/'
+    //print_uint64_dec(id);
 
     if (id != -1) {
         // if point is char idk
@@ -62,9 +65,17 @@ void write(char *path, uint8_t *buf, int bufsz) {
             } else if (mountPoints[id].fs == FS_FAT) {
                 FAT_writeFile(mountPoints[id].dev, localpath, buf, bufsz); 
             }
+        } else if (mountPoints[id].dev.type == DEV_TYPE_CHAR) {
+            //print_str(mountPoints[id].dev.name);
+            //print_uint64_hex((uint64_t)buf);
+            for (int i = 0; i < bufsz ; i++) {
+                WRITE_CHAR(mountPoints[id].dev, &buf[i]);
+                //print_uint64_hex(buf[i]);
+            }
         }
     } else {
-        FAT_writeFile(MAIN_DISK, path + 1, buf, bufsz); 
+        //FAT_writeFile(MAIN_DISK, path + 1, buf, bufsz); 
+        print_str("not working\n");
     }
     
 
@@ -90,6 +101,11 @@ int read(char *path, uint8_t *buf, int bufsz) {
                 print_str(mountPoints[id].dev.name);
                 return FAT_readFile(mountPoints[id].dev, localpath, buf, bufsz); 
             }
+        } else if (mountPoints[id].dev.type == DEV_TYPE_CHAR) {
+            for (int i = 0; i < bufsz ; i++) {
+                READ_CHAR(mountPoints[id].dev, &buf[i]);
+                // on peut pas attendre donc rip
+            }
         }
     } else {
         return FAT_readFile(MAIN_DISK, path + 1, buf, bufsz); 
@@ -107,6 +123,9 @@ FILE_t open(char *path, char *mode) {
         if (*mode == 'w' || *mode == 'W') f.permissions |= FILE_PERM_W;
         if (*mode == 'a' || *mode == 'A') f.permissions |= FILE_PERM_A;
         if (*mode == '+') f.permissions |= FILE_PERM_W | FILE_PERM_W;
+        mode++;
     }
+
+    return f;
 }
 
