@@ -2,75 +2,9 @@
 #include "keyboard.h"
 #include "mem.h"
 #include "dev.h"
+#include "x86_64/io.h"
 
 #include "disk.h"
-
-// ça devrait pas etre là mais tkt
-
-// volé ce code au wiki osdev mdr
-static inline void outb(uint16_t port, uint8_t val) { 
-    __asm__ volatile ( "outb %b0, %w1" : : "a"(val), "Nd"(port) : "memory");
-    /* There's an outb %al, $imm8 encoding, for compile-time constant port numbers that fit in 8b. (N constraint).
-     * Wider immediate constants would be truncated at assemble-time (e.g. "i" constraint).
-     * The  outb  %al, %dx  encoding is the only option for all other cases.
-     * %1 expands to %dx because  port  is a uint16_t.  %w1 could be used if we had the port number a wider C type */
-}
-
-static inline uint8_t inb(uint16_t port)
-{
-    uint8_t ret;
-    __asm__ volatile ( "inb %w1, %b0"
-                   : "=a"(ret)
-                   : "Nd"(port)
-                   : "memory");
-    return ret;
-}
-
-static inline void outw(uint16_t port, uint16_t val)
-{
-    __asm__ volatile ( "outw %w0, %w1" : : "a"(val), "Nd"(port) : "memory");
-    /* There's an outb %al, $imm8 encoding, for compile-time constant port numbers that fit in 8b. (N constraint).
-     * Wider immediate constants would be truncated at assemble-time (e.g. "i" constraint).
-     * The  outb  %al, %dx  encoding is the only option for all other cases.
-     * %1 expands to %dx because  port  is a uint16_t.  %w1 could be used if we had the port number a wider C type */
-}
-
-static inline uint16_t inw(uint16_t port)
-{
-    uint16_t ret;
-    __asm__ volatile ( "inw %w1, %w0"
-                   : "=a"(ret)
-                   : "Nd"(port)
-                   : "memory");
-    return ret;
-}
-
-static inline void
-insl(int port, void *addr, int cnt)
-{
-  asm volatile("cld; rep insl" :
-               "=D" (addr), "=c" (cnt) :
-               "d" (port), "0" (addr), "1" (cnt) :
-               "memory", "cc");
-}
-
-static inline void insw(uint16_t port, uint16_t *dest, size_t c) {
-    asm volatile(
-        "rep insw"
-        : "+D"(dest), "+c"(c)
-        : "d"(port)
-        : "memory"
-    );
-}
-
-static inline void outsw(uint16_t port, uint16_t *dest, size_t c) {
-    asm volatile(
-        "rep outsw"
-        : "+S"(dest), "+c"(c)
-        : "d"(port)
-        : "memory"
-    );
-}
 
 void sleep(int ns) {
     for (int i = 0; i < 398545; i++) {

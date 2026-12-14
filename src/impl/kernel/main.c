@@ -89,10 +89,6 @@ void kernel_main() {
     mnt_init();
     init_callFiles();
 
-    print_str("progBuffer : 0x");
-    print_uint64_hex((uint64_t)progBuffer);
-    print_char(10);
-
 
     /* memcpy(progBuffer, (uint8_t *)test, 40000);
     launchApp(); */
