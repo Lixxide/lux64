@@ -1,5 +1,6 @@
 #include "print.h"
 #include "keyboard.h"
+#include "sb16.h"
 #include "mem.h"
 
 #include "dev.h"
@@ -51,6 +52,8 @@ void detect_devices() {
     
 
     int index = ide_dev_init(devlist, 2);
+
+    index += sb16_setup(&devlist[index]);
 
 }
 

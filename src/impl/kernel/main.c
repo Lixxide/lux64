@@ -5,6 +5,7 @@
 #include "dev.h"
 #include "mem.h"
 #include "string.h"
+#include "sb16.h"
 #include "disk.h"
 #include "vfs.h"
 #include "fat.h"
@@ -75,6 +76,9 @@ void kernel_loop() {
 extern void print_reg();
 extern void print_stackaddr();
 extern void handle_syscall(long long a0, long long a1, long long a2, long long a3, long long a4);
+extern void vga_draw_cool_pattern();
+extern void vga_write_palette256();
+extern void set_vga_mode_0x13();
 
 void kernel_main() {
     print_clear();
@@ -89,12 +93,13 @@ void kernel_main() {
     mnt_init();
     init_callFiles();
 
+    set_vga_mode_0x13();
+    vga_write_palette256();
+    vga_draw_cool_pattern();
 
-    /* memcpy(progBuffer, (uint8_t *)test, 40000);
-    launchApp(); */
+    //print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
 
-    print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
-
-    kernel_loop();
+    //kernel_loop();
+    for (;;) {}
 }
 
