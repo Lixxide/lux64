@@ -350,6 +350,18 @@ void vga_draw_cool_pattern()
 	}
 }
 
+void vga_draw_image(int sx, int sy, int w, int h, uint8_t *buf) {
+	uint8_t* framebuffer = (uint8_t*)0xa0000;
+	for (int y = sy; y < sy+h; ++y)
+	{
+		for (int x = sx; x < sx+w; ++x)
+		{
+			framebuffer[y * 320 + x] = *buf;
+			buf++;
+		}
+	}
+}
+
 void vga_write_palette256()
 {
 	outb(VGA_DAC_ADDR_WRITE_MODE_ADDR, 0x00);

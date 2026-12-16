@@ -33,6 +33,7 @@ extern char *charbufptr;
 extern bool are_interrupts_enabled();
 extern void init_callFiles();
 
+// TODO : mouse and terminal
 void kernel_loop() {
     char c;
     int tick = 0;
@@ -76,9 +77,12 @@ void kernel_loop() {
 extern void print_reg();
 extern void print_stackaddr();
 extern void handle_syscall(long long a0, long long a1, long long a2, long long a3, long long a4);
+
+// TODO : decent interface for video devices
 extern void vga_draw_cool_pattern();
 extern void vga_write_palette256();
 extern void set_vga_mode_0x13();
+extern void vga_draw_image(int sx, int sy, int w, int h, uint8_t *buf);
 
 void kernel_main() {
     print_clear();
@@ -95,6 +99,7 @@ void kernel_main() {
 
     set_vga_mode_0x13();
     vga_write_palette256();
+    //vga_draw_image(0, 0, 160, 200, luxbg_map);
     vga_draw_cool_pattern();
 
     //print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
