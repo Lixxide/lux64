@@ -22,11 +22,13 @@ void handle_input(struct KeyboardEvent event) {
 char cmdbuf[300] = {0};
 char *cmdptr = cmdbuf;
 
+//test
 void test() {
     //asm volatile("int $1");
     print_str("on peut lancer des applis :3\n");
     asm volatile("int $1");
 }
+//c'est un test
 
 extern char charbuf[];
 extern char *charbufptr;
@@ -97,10 +99,23 @@ void kernel_main() {
     mnt_init();
     init_callFiles();
 
-    set_vga_mode_0x13();
+    //test --------------------------------------
+    //je fais de mon mieux
+    fat_BS_t bs;
+    int fs = FAT_readBS(devlist[2], &bs);
+    int found;
+    
+    fat_dir_entry_t testentry = FAT_findPath(devlist[2], &bs, fs, "test.txt", &found);
+
+    testentry.first_low
+
+    FAT_writeClustersWithFirst(devlist[2], &bs, fs, 2, int *buf, int len)
+    //---------------------------------------------
+
+    /*set_vga_mode_0x13();
     vga_write_palette256();
     //vga_draw_image(0, 0, 160, 200, luxbg_map);
-    vga_draw_cool_pattern();
+    vga_draw_cool_pattern();*/
 
     //print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
 

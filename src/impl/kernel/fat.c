@@ -394,33 +394,45 @@ int FAT_findFreeCluster(dev_t dev, fat_BS_t *bs, int fs) {
     return -1;
 }
 
+
 void FAT_writeClustersWithFirst(dev_t dev, fat_BS_t *bs, int fs, int fcl, uint8_t *buf, int len) {
-    /*
+    int clusSz = bs->bytes_per_sector * bs->sectors_per_cluster;
+    int clus = fcl;
+    int next;
 
-    si fcl est 0 trouver un cluster libre
+    //trouver cluster libre si pas libre cluster libre pas cluster pas libre pas
+    if (fcl==0){
+        clus = FAT_findFreeCluster(dev, bs, fs);
+    }
 
-    pour i allant de 0 à (n/taile de cluster) :
-        écrire le cluster
-        avancer le buffer de (taile de cluster)
+    //écrire tout ce qui peut remplir entièrement des clusters, dans une boucle qui fait nombre de clusters à écrire (pleinements)
+    for (int i = 0; i<len/clusSz; i++){
+        FAT_writeCluster(dev, bs, clus, buf);
+        
+        buf += clusSz;
+        next = FAT_getNextClus(dev, bs, fs, clus);
 
-        récuperer le prochain cluster avec FAT_getNextClus
-        si le prochain cluster existe (c'est à dire : ni inferieur à 2 ni supperieur ou égal a (terminateur ET BINAIRE 0xFFFFFFF0)) :
-            mettre l'index de cluster à ce dernier
-        sinon
-            trouver un cluster libre (FAT_findFreeCluster)
-            FAT_setNextClus pour l'ajouter dans la FAT
-            mettre l'index de cluster à ce dernier
-    
-    // dernier cluster
+        if (!(next < 2) && !(next >= (terminator[fs] & 0xFFFFFFF0))){
+            clus = next;
+        } else {
+            next = FAT_findFreeCluster(dev, bs, fs);
+            FAT_setNextClus(dev, bs, fs, clus, next);
+            clus = next;
+        }
+    }
 
-    copier la dernière partie dans un buffer (pour par lire dans de la mémoire non allouée et tout pt)
-    écrire le cluster depuis le buffer
-    FAT_setNextClus pour mettre le terminateur sur le cluster dans la FAT 
+    //foutre ce qui reste (qui remplit pas un clus entier) dans buffer temporaire
+    int leftover = len%clusSz;
+    uint8_t tmp[84900]; //:3
+    memcpy(tmp, buf, leftover);
 
-    */
+    //écrire et TERMINATER >:3
+    FAT_writeCluster(dev, bs, clus, tmp);
+    FAT_setNextClus(dev, bs, fs, clus, terminator[fs]); 
 }
 
 // force à celui qui va essaier de coder ça
+//pourquoi j'ai accepté d'aider à faire ça moi TwT
 void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t e) {
     print_str("I - trouve l'entrée parente de celle qu'on veut écrire\n");
     // char *pathSeparate(char *src) -> src est modifiée (retiré le nom du fichier : on a le nom du parent)

@@ -14,11 +14,11 @@ x86_64_object_files := $(x86_64_c_object_files) $(x86_64_asm_object_files)
 
 build/kernel/%.o: src/impl/kernel/%.c
 	mkdir -p $(dir $@)
-	$(CC) -c -I src/intf -ffreestanding -Wall -g -mno-red-zone $(patsubst build/kernel/%.o, src/impl/kernel/%.c, $@) -o $@
+	$(CC) -c -I src/intf -ffreestanding -fno-stack-protector -Wall -g -mno-red-zone $(patsubst build/kernel/%.o, src/impl/kernel/%.c, $@) -o $@
 
 build/x86_64/%.o: src/impl/x86_64/%.c
 	mkdir -p $(dir $@)
-	$(CC) -c -I src/intf -ffreestanding -g -mno-red-zone -fno-omit-frame-pointer $(patsubst build/x86_64/%.o, src/impl/x86_64/%.c, $@) -o $@
+	$(CC) -c -I src/intf -ffreestanding -fno-stack-protector -g -mno-red-zone -fno-omit-frame-pointer $(patsubst build/x86_64/%.o, src/impl/x86_64/%.c, $@) -o $@
 
 build/x86_64/%.o: src/impl/x86_64/%.asm
 	mkdir -p $(dir $@)
