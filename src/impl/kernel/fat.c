@@ -432,7 +432,8 @@ void FAT_writeClustersWithFirst(dev_t dev, fat_BS_t *bs, int fs, int fcl, uint8_
 }
 
 // force à celui qui va essaier de coder ça
-//pourquoi j'ai accepté d'aider à faire ça moi TwT
+//pourquoi j'ai accepté d'aider à faire ça moi TwT 
+// >:3
 void FAT_writeEntry(dev_t dev, fat_BS_t *bs, int fs, char *name, fat_dir_entry_t e) {
     print_str("I - trouve l'entrée parente de celle qu'on veut écrire\n");
     // char *pathSeparate(char *src) -> src est modifiée (retiré le nom du fichier : on a le nom du parent)
