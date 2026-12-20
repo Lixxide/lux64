@@ -180,4 +180,7 @@ void vga_write_palette(uint8_t entry, struct vga_colour_t new_col);
 // writes the full 256 0x13 mode palette
 void vga_write_palette256();
 
+void vga_draw_image(int sx, int sy, int w, int h, uint8_t *buf);
+void vga_draw_pixel(int x, int y, uint8_t color);
+
 #endif // __VGA_H__

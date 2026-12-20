@@ -6,10 +6,8 @@ extern void display_stack();
 
 int launchApp() {
     void (*prog)(void);
-    display_stack();
     prog = (void (*)(void))progBuffer;
     prog();
-    display_stack();
     return 0;
 }
 

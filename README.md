@@ -4,17 +4,17 @@ An OS based on the "write your own 64bit OS" series on Youtube
 
 The project's end goal being used on a single potato pc
 
-# Current version 1.0.2
+# Current version 1.0.3
 
 **Features :**
 
-- VGA text mode
+- VGA 256 colors, 320x200
 
 - PS/2 Keyboard (and an attempt at streams)
 
 - IDE driver
 
-- FAT32 driver (read)
+- FAT32 driver (read only)
 
 - Basic VFS
 
@@ -54,9 +54,7 @@ int 0x80, with args passed by registers
 
 # TODO :
 
-- fix apps -> Lixxide OK
-
-- make streams work -> Lixxide OK
+- GUI -> Lixxide OK
 
 - fix FAT write -> Enatsu
 

@@ -374,3 +374,7 @@ void vga_write_palette256()
 	}
 }
 
+void vga_draw_pixel(int x, int y, uint8_t color) {
+	uint8_t* framebuffer = (uint8_t*)0xa0000;
+	framebuffer[y * 320 + x] = color;
+}

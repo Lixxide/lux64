@@ -3,6 +3,8 @@
 #include <stdint.h>
 #include <stddef.h>
 
+#define UIMODE_TEXT 
+
 enum {
     PRINT_COLOR_BLACK = 0,
 	PRINT_COLOR_BLUE = 1,
@@ -22,10 +24,17 @@ enum {
 	PRINT_COLOR_WHITE = 15,
 };
 
+#ifndef UIMODE_TEXT
+void print_set_color(uint8_t foreground, uint8_t background);
+#endif
+
+#ifdef UIMODE_TEXT 
+void print_set_color(uint8_t col, ...);
+#endif
+
 void print_clear();
 void print_char(char character);
 void print_str(char* string);
-void print_set_color(uint8_t foreground, uint8_t background);
 void print_uint64_dec(uint64_t value);
 void print_uint64_hex(uint64_t value);
 void print_uint64_bin(uint64_t value);

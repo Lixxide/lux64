@@ -9,6 +9,7 @@
 #include "disk.h"
 #include "vfs.h"
 #include "fat.h"
+#include "luxbg.h"
 #include "apploader.h"
 
 void handle_input(struct KeyboardEvent event) {
@@ -39,15 +40,15 @@ extern void init_callFiles();
 void kernel_loop() {
     char c;
     int tick = 0;
-    print_set_color(PRINT_COLOR_LIGHT_CYAN, PRINT_COLOR_BLACK);
+    print_set_color(77);
     print_str("$ ");
-    print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
+    print_set_color(10);
     while (1) {
         read_keyboard(&c, 0, 0);
         if (c) {
             print_char(c);
             if (c == 10) {
-                print_set_color(PRINT_COLOR_LIGHT_CYAN, PRINT_COLOR_BLACK);
+                print_set_color(77);
                 if (!strncmp(cmdbuf, "EXEC ", 5)) {
                     loadApp(cmdbuf + 5);
                     //for (int i=0; i<64; i++) print_uint64_hex(charbuf[i]);
@@ -67,7 +68,7 @@ void kernel_loop() {
                 for (int i = 0; i < 300; i++) cmdbuf[i] = 0;
                 cmdptr = cmdbuf;
                 print_str("$ ");
-                print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
+                print_set_color(10);
             } else {
                 *cmdptr = c;
                 cmdptr++;
@@ -85,11 +86,10 @@ extern void vga_draw_cool_pattern();
 extern void vga_write_palette256();
 extern void set_vga_mode_0x13();
 extern void vga_draw_image(int sx, int sy, int w, int h, uint8_t *buf);
+extern void vga_draw_pixel(int x, int y, uint8_t color);
 
 void kernel_main() {
     print_clear();
-    print_set_color(PRINT_COLOR_YELLOW, PRINT_COLOR_BLACK);
-    print_str("Welcome to LUx64 OS (Lixxide's Useless x64 OS) (build X02)\n");
     
     keyboard_init();
     keyboard_set_handler(handle_input);
@@ -101,25 +101,29 @@ void kernel_main() {
 
     //test --------------------------------------
     //je fais de mon mieux
-    fat_BS_t bs;
+    /* fat_BS_t bs;
     int fs = FAT_readBS(devlist[2], &bs);
     int found;
     
     fat_dir_entry_t testentry = FAT_findPath(devlist[2], &bs, fs, "test.txt", &found);
 
     testentry.first_low
-
-    FAT_writeClustersWithFirst(devlist[2], &bs, fs, 2, int *buf, int len)
+    FAT_writeClustersWithFirst(devlist[2], &bs, fs, 2, int *buf, int len) */
     //---------------------------------------------
 
-    /*set_vga_mode_0x13();
+    set_vga_mode_0x13();
     vga_write_palette256();
-    //vga_draw_image(0, 0, 160, 200, luxbg_map);
-    vga_draw_cool_pattern();*/
+    vga_draw_image(160, 0, 160, 200, term);
+    //vga_draw_cool_pattern();
 
-    //print_set_color(PRINT_COLOR_GREEN, PRINT_COLOR_BLACK);
+    print_move_char(0, 0);
+    print_str("Welcome to LUx64 OS\n /         /   / /\n/__/_/_v__/=/_/_/\n       ^       /\n(v1.0.3 : TwoWeeks+)\n\n");
 
-    //kernel_loop();
-    for (;;) {}
+    vga_draw_image(0, 0, 160, 200, luxbg);
+
+    print_set_color(PRINT_COLOR_GREEN);
+
+    kernel_loop();
+    for (;;) {}*/
 }
 
