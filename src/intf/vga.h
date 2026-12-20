@@ -184,3 +184,4 @@ void vga_draw_image(int sx, int sy, int w, int h, uint8_t *buf);
 void vga_draw_pixel(int x, int y, uint8_t color);
 
 #endif // __VGA_H__
+ 
